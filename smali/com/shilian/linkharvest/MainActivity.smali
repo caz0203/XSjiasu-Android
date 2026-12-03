@@ -15,6 +15,58 @@
     .locals 4
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
+    :try_start_oncreate
+    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->buildUi()V
+    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->openIntent()V
+    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->loadApp()V
+    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->askNotification()V
+    :try_end_oncreate
+    .catch Ljava/lang/Throwable; {:try_start_oncreate .. :try_end_oncreate} :catch_oncreate
+
+    return-void
+
+    :catch_oncreate
+    move-exception v0
+    invoke-direct {p0, v0}, Lcom/shilian/linkharvest/MainActivity;->showFatal(Ljava/lang/Throwable;)V
+    return-void
+.end method
+
+.method private showFatal(Ljava/lang/Throwable;)V
+    .locals 5
+    :try_start_f
+    new-instance v0, Landroid/widget/TextView;
+    invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+    const-string v1, "#FF0B0E13"
+    invoke-static {v1}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
+    move-result v1
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setBackgroundColor(I)V
+    const-string v1, "#FFFF7A7A"
+    invoke-static {v1}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
+    move-result v1
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextColor(I)V
+    const/high16 v1, 0x41400000
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextSize(F)V
+    const-string v1, "初始化失败\n\n"
+    invoke-static {p1}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+    move-result-object v2
+    new-instance v3, Ljava/lang/StringBuilder;
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    const/16 v1, 0x18
+    invoke-virtual {v0, v1, v1, v1, v1}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-virtual {p0, v0}, Lcom/shilian/linkharvest/MainActivity;->setContentView(Landroid/view/View;)V
+    :try_end_f
+    .catch Ljava/lang/Throwable; {:try_start_f .. :try_end_f} :catch_f
+    :catch_f
+    return-void
+.end method
+
+.method private buildUi()V
+    .locals 4
     invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->ensureWebView()V
 
     new-instance v0, Landroid/widget/FrameLayout;
@@ -37,10 +89,6 @@
     invoke-virtual {p0, v0}, Lcom/shilian/linkharvest/MainActivity;->setContentView(Landroid/view/View;)V
 
     invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->applyInsets()V
-    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->applyWindowFlags()V
-    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->openIntent()V
-    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->loadApp()V
-    invoke-direct {p0}, Lcom/shilian/linkharvest/MainActivity;->askNotification()V
     return-void
 .end method
 
@@ -89,12 +137,6 @@
     return-void
     :cond_a0
 
-    :try_start_a
-    invoke-static {}, Landroid/webkit/WebView;->setWebContentsDebuggingEnabled()V
-    :try_end_a
-    .catch Ljava/lang/Throwable; {:try_start_a .. :try_end_a} :catch_a
-
-    :catch_a
     new-instance v0, Landroid/webkit/WebView;
     invoke-direct {v0, p0}, Landroid/webkit/WebView;-><init>(Landroid/content/Context;)V
     iput-object v0, p0, Lcom/shilian/linkharvest/MainActivity;->web:Landroid/webkit/WebView;
@@ -111,31 +153,20 @@
     invoke-virtual {v0, v1}, Landroid/webkit/WebSettings;->setLoadsImagesAutomatically(Z)V
     invoke-virtual {v0, v1}, Landroid/webkit/WebSettings;->setUseWideViewPort(Z)V
     invoke-virtual {v0, v1}, Landroid/webkit/WebSettings;->setLoadWithOverviewMode(Z)V
-    invoke-virtual {v0, v1}, Landroid/webkit/WebSettings;->setJavaScriptCanOpenWindowsAutomatically(Z)V
 
     const/4 v2, 0x0
     invoke-virtual {v0, v2}, Landroid/webkit/WebSettings;->setSupportZoom(Z)V
     invoke-virtual {v0, v2}, Landroid/webkit/WebSettings;->setBuiltInZoomControls(Z)V
     invoke-virtual {v0, v2}, Landroid/webkit/WebSettings;->setDisplayZoomControls(Z)V
-    invoke-virtual {v0, v2}, Landroid/webkit/WebSettings;->setMediaPlaybackRequiresUserGesture(Z)V
 
-    const/4 v3, 0x2
-    invoke-virtual {v0, v3}, Landroid/webkit/WebSettings;->setCacheMode(I)V
-
-    :try_start_b
     invoke-virtual {v0, v2}, Landroid/webkit/WebSettings;->setMixedContentMode(I)V
-    :try_end_b
-    .catch Ljava/lang/Throwable; {:try_start_b .. :try_end_b} :catch_b
 
-    :catch_b
     iget-object v0, p0, Lcom/shilian/linkharvest/MainActivity;->web:Landroid/webkit/WebView;
     invoke-virtual {v0, v2}, Landroid/webkit/WebView;->setBackgroundColor(I)V
     iget-object v0, p0, Lcom/shilian/linkharvest/MainActivity;->web:Landroid/webkit/WebView;
     invoke-virtual {v0, v1}, Landroid/webkit/WebView;->setVerticalScrollBarEnabled(Z)V
     iget-object v0, p0, Lcom/shilian/linkharvest/MainActivity;->web:Landroid/webkit/WebView;
     invoke-virtual {v0, v2}, Landroid/webkit/WebView;->setHorizontalScrollBarEnabled(Z)V
-    iget-object v0, p0, Lcom/shilian/linkharvest/MainActivity;->web:Landroid/webkit/WebView;
-    invoke-virtual {v0, v1}, Landroid/webkit/WebView;->setLongClickable(Z)V
 
     iget-object v0, p0, Lcom/shilian/linkharvest/MainActivity;->web:Landroid/webkit/WebView;
     new-instance v3, Lcom/shilian/linkharvest/MainActivity$Client;
@@ -159,24 +190,6 @@
     return-void
 .end method
 
-.method private applyWindowFlags()V
-    .locals 2
-    invoke-virtual {p0}, Lcom/shilian/linkharvest/MainActivity;->getWindow()Landroid/view/Window;
-    move-result-object v0
-    if-nez v0, :cond_w0
-    return-void
-    :cond_w0
-
-    :try_start_c
-    const/16 v1, 0x1a
-    invoke-virtual {v0, v1}, Landroid/view/Window;->setNavigationBarDividerColor(I)V
-    :try_end_c
-    .catch Ljava/lang/Throwable; {:try_start_c .. :try_end_c} :catch_c
-
-    :catch_c
-    return-void
-.end method
-
 .method private applyInsets()V
     .locals 2
     iget-object v0, p0, Lcom/shilian/linkharvest/MainActivity;->web:Landroid/webkit/WebView;
@@ -197,7 +210,7 @@
     return-void
     :cond_n0
 
-    :try_start_d
+    :try_start_n
     const-string v0, "android.permission.POST_NOTIFICATIONS"
     invoke-virtual {p0, v0}, Lcom/shilian/linkharvest/MainActivity;->checkSelfPermission(Ljava/lang/String;)I
     move-result v1
@@ -210,10 +223,9 @@
     aput-object v0, v1, v2
     const/16 v2, 0x270f
     invoke-virtual {p0, v1, v2}, Lcom/shilian/linkharvest/MainActivity;->requestPermissions([Ljava/lang/String;I)V
-    :try_end_d
-    .catch Ljava/lang/Throwable; {:try_start_d .. :try_end_d} :catch_d
-
-    :catch_d
+    :try_end_n
+    .catch Ljava/lang/Throwable; {:try_start_n .. :try_end_n} :catch_n
+    :catch_n
     return-void
 .end method
 
@@ -292,16 +304,17 @@
     return-void
     :cond_b0
 
-    :try_start_e
     new-instance v1, Lcom/shilian/linkharvest/MainActivity$BackCb;
     invoke-direct {v1, p0}, Lcom/shilian/linkharvest/MainActivity$BackCb;-><init>(Lcom/shilian/linkharvest/MainActivity;)V
+
+    :try_start_b
     const-string v2, "(window.XS_BACK&&window.XS_BACK())?1:0"
     invoke-virtual {v0, v2, v1}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
-    :try_end_e
-    .catch Ljava/lang/Throwable; {:try_start_e .. :try_end_e} :catch_e
+    :try_end_b
+    .catch Ljava/lang/Throwable; {:try_start_b .. :try_end_b} :catch_b
     return-void
 
-    :catch_e
+    :catch_b
     invoke-super {p0}, Landroid/app/Activity;->onBackPressed()V
     return-void
 .end method
