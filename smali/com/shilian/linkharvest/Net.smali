@@ -37,12 +37,13 @@
 .end method
 
 .method private static readAll(Ljava/io/InputStream;)Ljava/lang/String;
-    .locals 5
+    .locals 6
     const-string v0, ""
-    if-nez p0, :cond_0
+    if-nez p0, :cond_r0
     return-object v0
-    :cond_0
-    :try_start
+    :cond_r0
+
+    :try_start_r
     new-instance v1, Ljava/io/BufferedReader;
     new-instance v2, Ljava/io/InputStreamReader;
     const-string v3, "UTF-8"
@@ -50,23 +51,67 @@
     invoke-direct {v1, v2}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
     new-instance v2, Ljava/lang/StringBuilder;
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-    :goto_0
+
+    :goto_r
     invoke-virtual {v1}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
     move-result-object v3
-    if-eqz v3, :cond_1
+    if-nez v3, :cond_rbody
+    goto :cond_rdone
+
+    :cond_rbody
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     const-string v3, "\n"
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    goto :goto_0
-    :cond_1
+    goto :goto_r
+
+    :cond_rdone
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v0
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
-    :try_end
-    .catch Ljava/lang/Exception; {:try_start .. :try_end} :catch_0
+    :try_end_r
+    .catch Ljava/lang/Exception; {:try_start_r .. :try_end_r} :catch_r
     return-object v0
-    :catch_0
+
+    :catch_r
     move-exception v1
+    return-object v0
+.end method
+
+.method private static hdr(Ljava/net/HttpURLConnection;)Ljava/lang/String;
+    .locals 5
+    new-instance v0, Lorg/json/JSONObject;
+    invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
+
+    :try_start_h
+    const-string v1, "Location"
+    invoke-virtual {p0, v1}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    if-eqz v1, :cond_h1
+    const-string v2, "Location"
+    invoke-virtual {v0, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    :cond_h1
+    const-string v1, "Content-Type"
+    invoke-virtual {p0, v1}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    if-eqz v1, :cond_h2
+    const-string v2, "Content-Type"
+    invoke-virtual {v0, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    :cond_h2
+    const-string v1, "Set-Cookie"
+    invoke-virtual {p0, v1}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    if-eqz v1, :cond_h3
+    const-string v2, "Set-Cookie"
+    invoke-virtual {v0, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    :cond_h3
+    :try_end_h
+    .catch Ljava/lang/Exception; {:try_start_h .. :try_end_h} :catch_h
+
+    :catch_h
+    invoke-virtual {v0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    move-result-object v0
     return-object v0
 .end method
 
@@ -75,7 +120,8 @@
     new-instance v0, Lorg/json/JSONObject;
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
     const/4 v1, 0x0
-    :try_start
+
+    :try_start_run
     new-instance v2, Ljava/net/URL;
     iget-object v3, p0, Lcom/shilian/linkharvest/Net;->url:Ljava/lang/String;
     invoke-direct {v2, v3}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -83,6 +129,7 @@
     move-result-object v2
     check-cast v2, Ljava/net/HttpURLConnection;
     move-object v1, v2
+
     iget-object v3, p0, Lcom/shilian/linkharvest/Net;->method:Ljava/lang/String;
     if-nez v3, :cond_m
     const-string v3, "GET"
@@ -91,6 +138,7 @@
     const/4 v4, 0x1
     invoke-virtual {v2, v4}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
     invoke-virtual {v2, v4}, Ljava/net/HttpURLConnection;->setDoInput(Z)V
+
     iget v4, p0, Lcom/shilian/linkharvest/Net;->timeout:I
     if-lez v4, :cond_to
     mul-int/lit16 v4, v4, 0x3e8
@@ -100,19 +148,23 @@
     :cond_to2
     invoke-virtual {v2, v4}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
     invoke-virtual {v2, v4}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+
     const-string v5, "Accept-Encoding"
     const-string v6, "identity"
     invoke-virtual {v2, v5, v6}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
     iget-object v5, p0, Lcom/shilian/linkharvest/Net;->headers:Ljava/lang/String;
     if-eqz v5, :cond_body
     invoke-virtual {v5}, Ljava/lang/String;->length()I
     move-result v5
     if-lez v5, :cond_body
+
     new-instance v5, Lorg/json/JSONObject;
     iget-object v6, p0, Lcom/shilian/linkharvest/Net;->headers:Ljava/lang/String;
     invoke-direct {v5, v6}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
     invoke-virtual {v5}, Lorg/json/JSONObject;->keys()Ljava/util/Iterator;
     move-result-object v6
+
     :goto_h
     invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
     move-result v7
@@ -124,6 +176,7 @@
     move-result-object v8
     invoke-virtual {v2, v7, v8}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
     goto :goto_h
+
     :cond_body
     iget-object v5, p0, Lcom/shilian/linkharvest/Net;->body:Ljava/lang/String;
     if-eqz v5, :cond_go
@@ -141,80 +194,76 @@
     invoke-virtual {v6, v5}, Ljava/io/OutputStream;->write([B)V
     invoke-virtual {v6}, Ljava/io/OutputStream;->flush()V
     invoke-virtual {v6}, Ljava/io/OutputStream;->close()V
+
     :cond_go
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getResponseCode()I
     move-result v5
     const-string v6, "code"
     invoke-virtual {v0, v6, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
+
     const/16 v6, 0x190
     if-lt v5, v6, :cond_in
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getErrorStream()Ljava/io/InputStream;
     move-result-object v6
     goto :cond_rd
+
     :cond_in
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
     move-result-object v6
+
     :cond_rd
     invoke-static {v6}, Lcom/shilian/linkharvest/Net;->readAll(Ljava/io/InputStream;)Ljava/lang/String;
     move-result-object v7
     const-string v8, "body"
     invoke-virtual {v0, v8, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-    new-instance v8, Lorg/json/JSONObject;
-    invoke-direct {v8}, Lorg/json/JSONObject;-><init>()V
-    const-string v9, "Location"
-    invoke-virtual {v2, v9}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
+
+    const-string v8, "headers"
+    invoke-static {v2}, Lcom/shilian/linkharvest/Net;->hdr(Ljava/net/HttpURLConnection;)Ljava/lang/String;
     move-result-object v9
-    if-eqz v9, :cond_h1
-    const-string v10, "Location"
-    invoke-virtual {v8, v10, v9}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-    :cond_h1
-    const-string v9, "Content-Type"
-    invoke-virtual {v2, v9}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
-    move-result-object v9
-    if-eqz v9, :cond_h2
-    const-string v10, "Content-Type"
-    invoke-virtual {v8, v10, v9}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-    :cond_h2
-    const-string v9, "Set-Cookie"
-    invoke-virtual {v2, v9}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
-    move-result-object v9
-    if-eqz v9, :cond_h3
-    const-string v10, "Set-Cookie"
-    invoke-virtual {v8, v10, v9}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-    :cond_h3
-    const-string v9, "headers"
-    invoke-virtual {v0, v9, v8}, Lorg/json/JSONObject;->put(Ljava/lang/String;Lorg/json/JSONObject;)Lorg/json/JSONObject;
+    invoke-virtual {v0, v8, v9}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    :try_start_url
     const-string v8, "url"
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getURL()Ljava/net/URL;
     move-result-object v9
     invoke-virtual {v9}, Ljava/net/URL;->toString()Ljava/lang/String;
     move-result-object v9
     invoke-virtual {v0, v8, v9}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    :try_end_url
+    .catch Ljava/lang/Exception; {:try_start_url .. :try_end_url} :catch_url
+
+    :catch_url
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
     const/4 v1, 0x0
-    :try_end
-    .catch Ljava/lang/Exception; {:try_start .. :try_end} :catch_e
+
+    :try_end_run
+    .catch Ljava/lang/Exception; {:try_start_run .. :try_end_run} :catch_run
     goto :done
-    :catch_e
+
+    :catch_run
     move-exception v2
+    :try_start_err
     const-string v3, "code"
     const/4 v4, -0x1
-    :try_start_2
     invoke-virtual {v0, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
     const-string v3, "error"
     invoke-virtual {v2}, Ljava/lang/Exception;->toString()Ljava/lang/String;
     move-result-object v4
     invoke-virtual {v0, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-    :try_end_2
-    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_2} :catch_e2
-    :catch_e2
+    :try_end_err
+    .catch Ljava/lang/Exception; {:try_start_err .. :try_end_err} :catch_err
+
+    :catch_err
     if-eqz v1, :cond_done
     invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
+
+    :cond_done
     :done
     invoke-virtual {v0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
     move-result-object v0
     invoke-static {v0}, Lorg/json/JSONObject;->quote(Ljava/lang/String;)Ljava/lang/String;
     move-result-object v0
+
     new-instance v1, Ljava/lang/StringBuilder;
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
     const-string v2, "window.XS_NET&&XS_NET(\""
@@ -228,6 +277,7 @@
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v0
+
     sget-object v1, Lcom/shilian/linkharvest/Net;->web:Landroid/webkit/WebView;
     invoke-static {v1, v0}, Lcom/shilian/linkharvest/Ui;->post(Landroid/webkit/WebView;Ljava/lang/String;)V
     return-void
