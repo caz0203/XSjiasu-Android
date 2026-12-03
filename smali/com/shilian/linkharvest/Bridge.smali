@@ -19,6 +19,8 @@
     return-void
 .end method
 
+# ---------------- 网络 ----------------
+
 .method public net(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
     .locals 0
     .annotation runtime Landroid/webkit/JavascriptInterface;
@@ -26,6 +28,83 @@
     invoke-static/range {p1 .. p6}, Lcom/shilian/linkharvest/Net;->submit(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
     return-void
 .end method
+
+# 取二进制（base64），用于分片下载
+.method public netBin(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+    .locals 0
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static/range {p1 .. p5}, Lcom/shilian/linkharvest/Net;->submitBin(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+    return-void
+.end method
+
+# ---------------- 文件 ----------------
+
+.method public dlDir()Ljava/lang/String;
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {}, Lcom/shilian/linkharvest/FileSink;->dirPath()Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public filePrepare(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .locals 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    :try_start
+    invoke-static {p2}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+    move-result-wide v0
+    invoke-static {p1, v0, v1}, Lcom/shilian/linkharvest/FileSink;->prepare(Ljava/lang/String;J)Ljava/lang/String;
+    move-result-object v0
+    :try_end
+    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :catch_e
+    return-object v0
+    :catch_e
+    const-string v0, "bad size"
+    return-object v0
+.end method
+
+.method public fileWrite(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .locals 0
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {p1, p2, p3}, Lcom/shilian/linkharvest/FileSink;->writeAt(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public fileSize(Ljava/lang/String;)Ljava/lang/String;
+    .locals 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {p1}, Lcom/shilian/linkharvest/FileSink;->size(Ljava/lang/String;)J
+    move-result-wide v0
+    invoke-static {v0, v1}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public fileList(Ljava/lang/String;)Ljava/lang/String;
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {p1}, Lcom/shilian/linkharvest/FileSink;->ls(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public fileUri(Ljava/lang/String;)Ljava/lang/String;
+    .locals 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {p1}, Lcom/shilian/linkharvest/FileSink;->uri(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+# ---------------- 系统 ----------------
 
 .method public download(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .locals 12
