@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<title>文件下载助手</title>
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="hdr">
+    <div class="hdr-l">
+      <div class="logo"><img src="app/icon.png" alt=""></div>
+      <div>
+        <div class="h1">文件下载助手</div>
+        <div class="sub" id="hdrSub">粘贴一个链接，剩下的交给它</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnSettings" aria-label="设置">
+      <svg viewBox="0 0 24 24" width="21" height="21"><path fill="currentColor" d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.9 4c0-.6-.1-1.2-.2-1.7l2-1.6-2-3.4-2.4 1a8 8 0 00-1.5-.9L16.4 3h-4l-.4 2.4c-.5.2-1 .5-1.5.9l-2.4-1-2 3.4 2 1.6c-.1.5-.2 1.1-.2 1.7s.1 1.2.2 1.7l-2 1.6 2 3.4 2.4-1c.5.4 1 .7 1.5.9l.4 2.4h4l.4-2.4c.5-.2 1-.5 1.5-.9l2.4 1 2-3.4-2-1.6c.1-.5.2-1.1.2-1.7z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="card paste-card">
+      <div class="field">
+        <textarea id="linkInput" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"
+          placeholder="粘贴分享链接 / 提取码 / 磁力链接…&#10;例：https://pan.quark.cn/s/xxxx 提取码 abcd"></textarea>
+        <button class="clear-btn" id="btnClear" aria-label="清空">×</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnPaste">粘贴</button>
+        <button class="btn ghost" id="btnScan">读剪贴板</button>
+        <button class="btn primary grow" id="btnParse">解析</button>
+      </div>
+      <div class="chip-row" id="chips"></div>
+    </section>
+
+    <section class="card" id="resultCard" hidden>
+      <div class="res-head">
+        <div style="min-width:0">
+          <div class="res-title" id="resTitle">解析结果</div>
+          <div class="res-sub" id="resSub"></div>
+        </div>
+        <button class="mini-btn" id="btnCopyAll" hidden>复制全部</button>
+      </div>
+      <div class="crumb" id="crumb" hidden></div>
+      <div id="resBody"></div>
+    </section>
+
+    <section class="card" id="dlCard" hidden>
+      <div class="res-head">
+        <div class="res-title">传输</div>
+        <button class="mini-btn" id="btnRefreshDl">刷新</button>
+      </div>
+      <div id="dlBody" class="dl-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="res-head"><div class="res-title">内置平台</div></div>
+      <div class="plat-grid" id="platGrid"></div>
+    </section>
+
+    <section class="card about">
+      <div class="about-line"><b>文件下载助手</b> · Android · 3.8.1 (29)</div>
+      <div class="about-line dim">XSjiasu（iOS / Objective-C）的 Android 移植 · 参考 文析助手 AsterLink</div>
+      <div class="about-line dim" id="devInfo"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="parse">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M10 3H5a2 2 0 00-2 2v5h2V5h5V3zm9 2v5h2V5a2 2 0 00-2-2h-5v2h5zM3 14v5a2 2 0 002 2h5v-2H5v-5H3zm16 0v5h-5v2h5a2 2 0 002-2v-5h-2z"/></svg>
+      <span>解析</span>
+    </button>
+    <button class="tab" data-tab="github">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.7-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 015 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg>
+      <span>GitHub</span>
+    </button>
+    <button class="tab" data-tab="tools">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>
+      <span>更多</span>
+    </button>
+  </nav>
+
+</div>
+<script src="app/app.js"></script>
+</body>
+</html>
